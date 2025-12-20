@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up / Sign In - Cherry Blossom Effect</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+    #sakura {
+      position: fixed;
+      width: 100vw;
+      height: 100vh;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 2;
+      transform: translate(-50%, -50%);
+      background: rgba(243, 161, 161, 0.85);
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    input[type="text"], input[type="email"], input[type="password"] {
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    button {
+      background: #e489a1;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 12px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #d16a81;
+    }
+    a {
+      color: #a54657;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sakura"></canvas>
+  <div class="container">
+    <div class="form-group" id="signup">
+      <h2>Sign Up</h2>
+      <input type="text" placeholder="Username"/>
+      <input type="email" placeholder="Email"/>
+      <input type="password" placeholder="Password"/>
+      <button>Sign Up</button>
+      <p>Already have an account? <a href="#" onclick="showForm('signin')">Sign In</a></p>
+    </div>
+    <div class="form-group" id="signin" style="display:none;">
+      <h2>Sign In</h2>
+      <input type="email" placeholder="Email"/>
+      <input type="password" placeholder="Password"/>
+      <button>Sign In</button>
+      <p>Don't have an account? <a href="#" onclick="showForm('signup')">Sign Up</a></p>
+    </div>
+  </div>
+  <script>
+    // Sakura falling petal animation
+    const canvas = document.getElementById('sakura');
+    const ctx = canvas.getContext('2d');
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
+
+    window.onresize = function() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+    };
+
+    // Sakura petal params
+    const petals = [];
+    const petalCount = 35;
+
+    function randomInt(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function drawPetal(x, y, size, angle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(size/2, -size/2, size, size/3, 0, size);
+      ctx.bezierCurveTo(-size, size/3, -size/2, -size/2, 0, 0);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(236, 92, 153, 0.7)";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (let i = 0; i < petalCount; i++) {
+      petals.push({
+        x: randomInt(0, width),
+        y: randomInt(0, height),
+        size: randomInt(8, 18),
+        speedY: randomInt(0.5, 1.5),
+        speedX: randomInt(-0.5, 0.5),
+        angle: randomInt(0, 2*Math.PI),
+        drift: randomInt(-0.03, 0.03),
+        rotateSpeed: randomInt(-0.005, 0.005)
+      });
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      for (let petal of petals) {
+        drawPetal(petal.x, petal.y, petal.size, petal.angle);
+        petal.x += petal.speedX + Math.sin(petal.drift*petal.y);
+        petal.y += petal.speedY;
+        petal.angle += petal.rotateSpeed;
+        if (petal.y > height + 20 || petal.x < -20 || petal.x > width + 20) {
+          petal.x = randomInt(0, width);
+          petal.y = -20;
+          petal.size = randomInt(8, 18);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    // Form switch logic
+    function showForm(form) {
+      document.getElementById('signup').style.display = (form === 'signup') ? 'block' : 'none';
+      document.getElementById('signin').style.display = (form === 'signin') ? 'block' : 'none';
+    }
+  </script>
+</body>
+</html>
